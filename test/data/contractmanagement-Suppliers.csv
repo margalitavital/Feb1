@@ -1,0 +1,6 @@
+ID;supplierCode;name;contactPerson;email;phone;address;status;createdAt;createdBy;modifiedAt;modifiedBy
+d99c729e-97fa-4474-a5c7-566a2dc9c4cb;SUP001;TechCorp Solutions;John Smith;john.smith@techcorp.com;+1-555-0101;123 Tech Street, Silicon Valley, CA 94105;Active;2024-01-15T09:00:00Z;system;2024-01-15T09:00:00Z;system
+4e8390f6-decd-4ed8-9733-b57119f831ff;SUP002;Global Manufacturing Ltd;Sarah Johnson;sarah.johnson@globalmanuf.com;+1-555-0202;456 Industrial Ave, Detroit, MI 48201;Active;2024-01-16T10:30:00Z;system;2024-01-16T10:30:00Z;system
+5322af81-9468-4bb4-9f89-c3d088871e89;SUP003;Office Supplies Pro;Michael Chen;michael.chen@officesupplies.com;+1-555-0303;789 Business Blvd, New York, NY 10001;Active;2024-01-17T14:15:00Z;system;2024-01-17T14:15:00Z;system
+1250b94d-c745-413b-ae8e-694d65c1d00e;SUP004;Green Energy Systems;Emily Davis;emily.davis@greenenergy.com;+1-555-0404;321 Renewable Way, Austin, TX 73301;Active;2024-01-18T11:45:00Z;system;2024-01-18T11:45:00Z;system
+09f3bc68-ec1f-483f-a03f-e80148b2f83a;SUP005;Construction Materials Inc;Robert Wilson;robert.wilson@constructmat.com;+1-555-0505;654 Building Road, Chicago, IL 60601;Inactive;2024-01-19T16:20:00Z;system;2024-01-19T16:20:00Z;system

@@ -1,0 +1,6 @@
+ID;targetAmount;Currency_code;spentAmount;status;lastModified;contract_ID;createdAt;createdBy;modifiedAt;modifiedBy
+5f373530-2007-4a1a-89f9-d0871ccf47e1;250000;USD;125000;Active;2024-01-25T14:30:00Z;ebfa51d1-ca46-4304-a5bc-31837b9f9b00;2024-01-20T08:30:00Z;john.doe;2024-01-25T14:30:00Z;budget.admin
+6c715941-74d8-4498-98fb-af919cf59079;500000;USD;200000;Active;2024-01-26T11:15:00Z;7008a50f-e704-4a95-8775-6e53842a6a3f;2024-01-21T10:00:00Z;jane.smith;2024-01-26T11:15:00Z;budget.admin
+d9ec1d5a-2af9-464e-aedf-3901ea52aaa1;75000;USD;45000;Active;2024-01-27T09:45:00Z;9d8f07f4-b673-4f4d-be71-e080cf8fe018;2024-01-22T13:45:00Z;mike.johnson;2024-01-27T09:45:00Z;budget.admin
+8ba0cf3a-a406-484a-81e2-5484b8737275;350000;USD;0;Under Review;2024-01-28T16:20:00Z;ab7f0f51-abbc-4cdc-9db5-40ba8309bde4;2024-01-23T11:15:00Z;sarah.brown;2024-01-28T16:20:00Z;finance.team
+eb8d2e20-4efa-40df-b192-5b5a649af9f0;180000;USD;90000;Active;2024-01-29T12:10:00Z;c4bb4b68-828f-4cf4-8261-b2dcaf872a0a;2024-01-24T16:00:00Z;tom.wilson;2024-01-29T12:10:00Z;budget.admin

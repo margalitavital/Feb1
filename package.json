@@ -1,0 +1,33 @@
+{
+  "name": "purchase-contract-management",
+  "version": "1.0.0",
+  "description": "A simple CAP project.",
+  "dependencies": {
+    "@sap/cds": "^9",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "cds-plugin-ui5": "^0.13.0"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-suppliers": "cds watch --open suppliers/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-contracts": "cds watch --open contracts/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "watch-budgets": "cds watch --open budgets/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "private": true,
+  "cds": {
+    "features": {
+      "ieee754compatible": true
+    }
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/suppliers",
+    "app/contracts",
+    "app/budgets"
+  ]
+}

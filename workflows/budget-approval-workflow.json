@@ -1,0 +1,345 @@
+{
+  "name": "Budget Approval Workflow",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "Budget Change Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [200, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "budget-approval",
+        "responseMode": "responseNode",
+        "options": {
+          "noResponseBody": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "validate-data",
+      "name": "Validate Request Data",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [400, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition1",
+              "leftValue": "={{ $json.budgetId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            },
+            {
+              "id": "condition2",
+              "leftValue": "={{ $json.newTargetAmount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "send-approval-email",
+      "name": "Send Approval Request to Finance",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [600, 200],
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "system@company.com",
+        "toEmail": "finance-team@company.com",
+        "subject": "=Budget Approval Request - Contract {{ $json.contractId }}",
+        "message": "=A budget change request has been submitted:\n\nContract ID: {{ $json.contractId }}\nBudget ID: {{ $json.budgetId }}\nCurrent Target Amount: ${{ $json.currentTargetAmount }}\nNew Target Amount: ${{ $json.newTargetAmount }}\nRequested By: {{ $json.requestedBy }}\nReason: {{ $json.reason }}\n\nPlease approve or reject this request by responding to this email with 'APPROVE' or 'REJECT'.",
+        "options": {
+          "ccEmail": "",
+          "bccEmail": "",
+          "replyTo": "",
+          "priority": "normal",
+          "headers": {}
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "wait-for-approval",
+      "name": "Wait for Finance Response",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [800, 200],
+      "parameters": {
+        "resume": "webhook",
+        "options": {
+          "webhookSuffix": "approval-response"
+        }
+      }
+    },
+    {
+      "id": "check-approval-decision",
+      "name": "Check Approval Decision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1000, 200],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition1",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "approve",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "update-budget-approved",
+      "name": "Update Budget - Approved",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1200, 100],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:4004/odata/v4/ContractService/ContractBudgets({{ $('Budget Change Request').item.json.budgetId }})",
+        "authentication": "none",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"targetAmount\": {{ $('Budget Change Request').item.json.newTargetAmount }},\n  \"status\": \"Approved\",\n  \"lastModified\": \"{{ $now }}\",\n  \"modifiedBy\": \"finance.team\"\n}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "send-approval-confirmation",
+      "name": "Send Approval Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1400, 100],
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "system@company.com",
+        "toEmail": "={{ $('Budget Change Request').item.json.requestedBy }}",
+        "subject": "=Budget Change Approved - Contract {{ $('Budget Change Request').item.json.contractId }}",
+        "message": "=Your budget change request has been APPROVED.\n\nContract ID: {{ $('Budget Change Request').item.json.contractId }}\nBudget ID: {{ $('Budget Change Request').item.json.budgetId }}\nNew Target Amount: ${{ $('Budget Change Request').item.json.newTargetAmount }}\nApproved By: Finance Team\nApproval Date: {{ $now }}\n\nThe budget has been updated in the system.",
+        "options": {
+          "ccEmail": "",
+          "bccEmail": "",
+          "replyTo": "",
+          "priority": "normal",
+          "headers": {}
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "send-rejection-notification",
+      "name": "Send Rejection Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1200, 300],
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "system@company.com",
+        "toEmail": "={{ $('Budget Change Request').item.json.requestedBy }}",
+        "subject": "=Budget Change Rejected - Contract {{ $('Budget Change Request').item.json.contractId }}",
+        "message": "=Your budget change request has been REJECTED.\n\nContract ID: {{ $('Budget Change Request').item.json.contractId }}\nBudget ID: {{ $('Budget Change Request').item.json.budgetId }}\nRequested Amount: ${{ $('Budget Change Request').item.json.newTargetAmount }}\nRejected By: Finance Team\nRejection Date: {{ $now }}\nReason: {{ $json.rejectionReason || 'No reason provided' }}\n\nPlease contact the finance team for more information.",
+        "options": {
+          "ccEmail": "",
+          "bccEmail": "",
+          "replyTo": "",
+          "priority": "normal",
+          "headers": {}
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "validation-error-response",
+      "name": "Validation Error Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [600, 400],
+      "parameters": {
+        "options": {
+          "responseCode": 400,
+          "responseData": "json"
+        },
+        "responseBody": "={\n  \"error\": \"Invalid request data\",\n  \"message\": \"Budget ID and new target amount are required\",\n  \"timestamp\": \"{{ $now }}\"\n}"
+      }
+    },
+    {
+      "id": "success-response",
+      "name": "Success Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1600, 200],
+      "parameters": {
+        "options": {
+          "responseCode": 200,
+          "responseData": "json"
+        },
+        "responseBody": "={\n  \"status\": \"{{ $('Check Approval Decision').item.json.decision === 'approve' ? 'approved' : 'rejected' }}\",\n  \"budgetId\": \"{{ $('Budget Change Request').item.json.budgetId }}\",\n  \"contractId\": \"{{ $('Budget Change Request').item.json.contractId }}\",\n  \"processedAt\": \"{{ $now }}\"\n}"
+      }
+    }
+  ],
+  "connections": {
+    "Budget Change Request": {
+      "main": [
+        [
+          {
+            "node": "Validate Request Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Request Data": {
+      "main": [
+        [
+          {
+            "node": "Send Approval Request to Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validation Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approval Request to Finance": {
+      "main": [
+        [
+          {
+            "node": "Wait for Finance Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Finance Response": {
+      "main": [
+        [
+          {
+            "node": "Check Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Update Budget - Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Rejection Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Budget - Approved": {
+      "main": [
+        [
+          {
+            "node": "Send Approval Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approval Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Rejection Notification": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "staticData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "id": "1",
+      "name": "approval-workflow"
+    }
+  ]
+}
